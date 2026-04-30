@@ -9,20 +9,13 @@ export default function ProductGrid({ onSelectProduct }) {
   const inView = useInView(ref, { once: true, margin: "-60px" });
 
   return (
-    <section id="catalogue" ref={ref} style={{ padding: "80px 60px 160px" }}>
+    <section id="catalogue" ref={ref} className="products-section">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 28 }}
         animate={inView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 1.1, ease: [0.19, 1, 0.22, 1] }}
-        style={{
-          display: "flex",
-          alignItems: "flex-end",
-          justifyContent: "space-between",
-          marginBottom: 80,
-          paddingBottom: 40,
-          borderBottom: "1px solid rgba(255,255,255,0.08)",
-        }}
+        className="products-header"
       >
         <div>
           <p
@@ -32,7 +25,7 @@ export default function ProductGrid({ onSelectProduct }) {
               letterSpacing: "0.3em",
               textTransform: "uppercase",
               color: "#c47a2e",
-              marginBottom: 14,
+              marginBottom: 12,
             }}
           >
             Featured Catalogue
@@ -40,7 +33,7 @@ export default function ProductGrid({ onSelectProduct }) {
           <h2
             style={{
               fontFamily: "'Cormorant Garamond', serif",
-              fontSize: "clamp(32px, 4vw, 52px)",
+              fontSize: "clamp(28px, 4vw, 52px)",
               fontWeight: 300,
               color: "#f0ece4",
             }}
@@ -53,12 +46,12 @@ export default function ProductGrid({ onSelectProduct }) {
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 14,
+            gap: 12,
             fontFamily: "'Montserrat', sans-serif",
             fontSize: 10,
             letterSpacing: "0.2em",
             textTransform: "uppercase",
-            color: "rgba(240,236,228,0.45)",
+            color: "rgba(240,236,228,0.4)",
             textDecoration: "none",
             cursor: "none",
             transition: "color 0.3s",
@@ -67,30 +60,23 @@ export default function ProductGrid({ onSelectProduct }) {
             e.currentTarget.style.color = "#c47a2e";
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.color = "rgba(240,236,228,0.45)";
+            e.currentTarget.style.color = "rgba(240,236,228,0.4)";
           }}
         >
           <span
             style={{
               display: "block",
-              width: 28,
+              width: 24,
               height: 1,
               background: "currentColor",
             }}
           />
-          Browse all collections
+          Browse all
         </a>
       </motion.div>
 
-      {/* Editorial Grid — 5 featured products */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr 1fr",
-          gridTemplateRows: "auto",
-          gap: 2,
-        }}
-      >
+      {/* Editorial grid */}
+      <div className="products-grid">
         {FEATURED_PRODUCTS.map((product, i) => (
           <ProductCard
             key={product.id}
@@ -101,6 +87,45 @@ export default function ProductGrid({ onSelectProduct }) {
           />
         ))}
       </div>
+
+      <style>{`
+        .products-section {
+          padding: 80px 60px 140px;
+        }
+        .products-header {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          margin-bottom: 64px;
+          padding-bottom: 36px;
+          border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .products-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr 1fr;
+          gap: 2px;
+        }
+        @media (max-width: 900px) {
+          .products-section {
+            padding: 60px 28px 100px;
+          }
+          .products-header {
+            margin-bottom: 40px;
+            padding-bottom: 28px;
+          }
+          .products-grid {
+            grid-template-columns: 1fr 1fr;
+          }
+        }
+        @media (max-width: 480px) {
+          .products-section {
+            padding: 52px 20px 80px;
+          }
+          .products-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+      `}</style>
     </section>
   );
 }
@@ -109,7 +134,11 @@ function ProductCard({ product, index, inView, onSelectProduct }) {
   const [hovered, setHovered] = useState(false);
   const { addItem, openCart } = useCartStore();
 
+  // Responsive grid spans — only on large screens
   const gridStyle = (() => {
+    if (typeof window !== "undefined" && window.innerWidth <= 900) {
+      return { aspectRatio: "4/3" };
+    }
     if (index === 0) return { gridColumn: "span 2", aspectRatio: "16/8" };
     if (index === 1) return { gridColumn: "span 1", aspectRatio: "3/4" };
     if (index === 2) return { gridColumn: "span 1", aspectRatio: "4/3" };
@@ -118,7 +147,7 @@ function ProductCard({ product, index, inView, onSelectProduct }) {
     return {};
   })();
 
-  const handleAddToCart = (e) => {
+  const handleAdd = (e) => {
     e.stopPropagation();
     addItem(product, 1);
     openCart();
@@ -136,15 +165,15 @@ function ProductCard({ product, index, inView, onSelectProduct }) {
       onClick={() => onSelectProduct(product)}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      className={`product-card-item ${index === 0 ? "span-2" : ""} ${index === 4 ? "span-2" : ""}`}
       style={{
         position: "relative",
         overflow: "hidden",
         cursor: "none",
         background: "#161616",
-        ...gridStyle,
+        aspectRatio: index === 1 ? "3/4" : "4/3",
       }}
     >
-      {/* Image */}
       <motion.div
         animate={{ scale: hovered ? 1.04 : 1 }}
         transition={{ duration: 0.9, ease: [0.19, 1, 0.22, 1] }}
@@ -157,7 +186,6 @@ function ProductCard({ product, index, inView, onSelectProduct }) {
         }}
       />
 
-      {/* Overlay */}
       <div
         style={{
           position: "absolute",
@@ -167,7 +195,6 @@ function ProductCard({ product, index, inView, onSelectProduct }) {
         }}
       />
 
-      {/* Info */}
       <motion.div
         animate={{ y: hovered ? 0 : 8 }}
         transition={{ duration: 0.5, ease: [0.19, 1, 0.22, 1] }}
@@ -176,19 +203,19 @@ function ProductCard({ product, index, inView, onSelectProduct }) {
           bottom: 0,
           left: 0,
           right: 0,
-          padding: "28px 32px",
+          padding: "20px 24px",
         }}
       >
         <motion.p
-          animate={{ opacity: hovered ? 1 : 0, y: hovered ? 0 : 8 }}
-          transition={{ duration: 0.4, delay: 0.05 }}
+          animate={{ opacity: hovered ? 1 : 0, y: hovered ? 0 : 6 }}
+          transition={{ duration: 0.3 }}
           style={{
             fontFamily: "'Montserrat', sans-serif",
             fontSize: 9,
             letterSpacing: "0.25em",
             textTransform: "uppercase",
             color: "#c47a2e",
-            marginBottom: 6,
+            marginBottom: 5,
           }}
         >
           {product.category}
@@ -197,38 +224,37 @@ function ProductCard({ product, index, inView, onSelectProduct }) {
         <h3
           style={{
             fontFamily: "'Cormorant Garamond', serif",
-            fontSize: "clamp(18px, 1.8vw, 26px)",
+            fontSize: "clamp(16px, 2vw, 24px)",
             fontWeight: 300,
             color: "#f0ece4",
-            marginBottom: 6,
+            marginBottom: 4,
             lineHeight: 1.2,
           }}
         >
           {product.name}
         </h3>
 
-        <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: 12 }}>
+        <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: 11 }}>
           <span style={{ color: "#d4913f", fontWeight: 400 }}>
             ₦{product.price.toLocaleString()}
           </span>
         </p>
       </motion.div>
 
-      {/* Add to cart */}
       <motion.button
         animate={{
           opacity: hovered ? 1 : 0,
-          y: hovered ? 0 : -10,
+          y: hovered ? 0 : -8,
           scale: hovered ? 1 : 0.88,
         }}
         transition={{ duration: 0.4, ease: [0.19, 1, 0.22, 1] }}
-        onClick={handleAddToCart}
+        onClick={handleAdd}
         style={{
           position: "absolute",
-          top: 20,
-          right: 20,
-          width: 44,
-          height: 44,
+          top: 16,
+          right: 16,
+          width: 40,
+          height: 40,
           background: "rgba(8,8,8,0.65)",
           backdropFilter: "blur(12px)",
           border: "1px solid rgba(255,255,255,0.14)",
@@ -248,8 +274,8 @@ function ProductCard({ product, index, inView, onSelectProduct }) {
         }}
       >
         <svg
-          width="16"
-          height="16"
+          width="14"
+          height="14"
           viewBox="0 0 24 24"
           fill="none"
           stroke="#f0ece4"
@@ -259,6 +285,19 @@ function ProductCard({ product, index, inView, onSelectProduct }) {
           <path d="M12 5v14M5 12h14" />
         </svg>
       </motion.button>
+
+      <style>{`
+        @media (min-width: 901px) {
+          .span-2 { grid-column: span 2 !important; }
+          .product-card-item:nth-child(1) { aspect-ratio: 16/8 !important; }
+          .product-card-item:nth-child(2) { aspect-ratio: 3/4 !important; }
+          .product-card-item:nth-child(5) { aspect-ratio: 16/7 !important; }
+        }
+        @media (max-width: 900px) {
+          .span-2 { grid-column: span 1 !important; }
+          .product-card-item { aspect-ratio: 4/3 !important; }
+        }
+      `}</style>
     </motion.div>
   );
 }

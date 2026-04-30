@@ -18,26 +18,14 @@ export default function Footer() {
   const inView = useInView(ref, { once: true, margin: "-60px" });
 
   return (
-    <footer
-      ref={ref}
-      style={{
-        borderTop: "1px solid rgba(255,255,255,0.07)",
-        padding: "80px 60px 40px",
-      }}
-    >
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1.2fr 1fr 1fr 1fr",
-          gap: 60,
-          marginBottom: 60,
-        }}
-      >
+    <footer ref={ref} className="footer-section">
+      <div className="footer-grid">
         {/* Brand */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 1, ease: [0.19, 1, 0.22, 1] }}
+          className="footer-brand"
         >
           <p
             style={{
@@ -46,7 +34,7 @@ export default function Footer() {
               fontWeight: 500,
               letterSpacing: "0.18em",
               color: "#f0ece4",
-              marginBottom: 16,
+              marginBottom: 14,
             }}
           >
             MINI<span style={{ color: "#c47a2e", fontWeight: 300 }}>MART</span>
@@ -66,7 +54,7 @@ export default function Footer() {
           </p>
         </motion.div>
 
-        {/* Columns */}
+        {/* Link columns */}
         {Object.entries(LINKS).map(([heading, links], ci) => (
           <motion.div
             key={heading}
@@ -85,7 +73,7 @@ export default function Footer() {
                 letterSpacing: "0.3em",
                 textTransform: "uppercase",
                 color: "#c47a2e",
-                marginBottom: 24,
+                marginBottom: 20,
               }}
             >
               {heading}
@@ -128,15 +116,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom bar */}
-      <div
-        style={{
-          borderTop: "1px solid rgba(255,255,255,0.07)",
-          paddingTop: 36,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
+      <div className="footer-bottom">
         <p
           style={{
             fontFamily: "'Montserrat', sans-serif",
@@ -145,7 +125,7 @@ export default function Footer() {
             letterSpacing: "0.1em",
           }}
         >
-          © MINIMART. All rights reserved.
+          © 2025 MINIMART. All rights reserved.
         </p>
         <p
           style={{
@@ -155,12 +135,12 @@ export default function Footer() {
             letterSpacing: "0.1em",
             display: "flex",
             alignItems: "center",
-            gap: 8,
+            gap: 6,
           }}
         >
           <svg
-            width="11"
-            height="11"
+            width="10"
+            height="10"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -172,6 +152,60 @@ export default function Footer() {
           GRA, Ilorin, Kwara State
         </p>
       </div>
+
+      <style>{`
+        .footer-section {
+          border-top: 1px solid rgba(255,255,255,0.07);
+          padding: 72px 60px 36px;
+        }
+        .footer-grid {
+          display: grid;
+          grid-template-columns: 1.2fr 1fr 1fr 1fr;
+          gap: 52px;
+          margin-bottom: 52px;
+        }
+        .footer-brand {
+          grid-column: span 1;
+        }
+        .footer-bottom {
+          border-top: 1px solid rgba(255,255,255,0.07);
+          padding-top: 28px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 12px;
+        }
+        @media (max-width: 900px) {
+          .footer-section {
+            padding: 60px 28px 32px;
+          }
+          .footer-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+          }
+          .footer-brand {
+            grid-column: span 2;
+          }
+        }
+        @media (max-width: 480px) {
+          .footer-section {
+            padding: 52px 24px 28px;
+          }
+          .footer-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+          }
+          .footer-brand {
+            grid-column: span 2;
+          }
+          .footer-bottom {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+          }
+        }
+      `}</style>
     </footer>
   );
 }
